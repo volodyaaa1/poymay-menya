@@ -16,6 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0}
+body.tgfs canvas{top:var(--fsTop,0px)}body.tgfs .screen{padding-top:calc(16px + var(--fsTop,0px))}
 .screen{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(9,10,20,.8);backdrop-filter:blur(3px);z-index:5;overflow:auto;padding:16px}
 .screen.on{display:flex}
 .panel{width:min(460px,100%);background:var(--panel);border-radius:20px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);margin:auto}
@@ -229,6 +230,7 @@ textarea.code{min-height:110px;text-transform:none;resize:vertical}
     <div class="snd"><label>🎵 Музыка<input type="range" min="0" max="100" id="volMusic"></label><label>💥 Эффекты<input type="range" min="0" max="100" id="volSfx"></label></div>
     <div class="two" style="margin-top:6px"><button class="ghost" id="voiceTog"></button><button class="ghost" id="muteTog"></button></div>
     <div class="note">Музыка и эффекты создаются прямо в игре. Голос диктора — встроенный голос твоего устройства, на разных телефонах звучит по-разному.</div>
+    <div class="sect">📱 Экран</div><button class="big ghost" id="fsTog">📱 Во весь экран</button>
     <div class="sect">🪶 Графика</div><button class="big ghost" id="fxTog"></button><div class="note">Лёгкая графика: меньше частиц, без свечения, тряски и фоновой анимации, меньше пикселей. Включай, если телефон или компьютер тормозит. Игра сама предложит её, если заметит рывки.</div>
     <div class="sect">🛡️ Античит</div><div class="sub" id="acBox"></div>
     <div class="sect">🤖 Автопрокачка</div><div id="autoLine2"></div>
@@ -316,7 +318,7 @@ textarea.code{min-height:110px;text-transform:none;resize:vertical}
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
 let W = 0, H = 0;
-function resize(){ const d = Math.min(window.devicePixelRatio || 1, window.LOWFX_ON ? 1.5 : 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); }
+function resize(){ const d = Math.min(window.devicePixelRatio || 1, window.LOWFX_ON ? 1.5 : 2); W = innerWidth; H = innerHeight - (window.__fsTop || 0); cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener('resize', resize); resize();
 (function(){ try { const pr = Object.getPrototypeOf(ctx), d = pr && Object.getOwnPropertyDescriptor(pr, 'shadowBlur'); if (d && d.set) Object.defineProperty(ctx, 'shadowBlur', { get(){ return d.get.call(this); }, set(v){ d.set.call(this, window.LOWFX_ON ? 0 : v); } }); } catch (e) {} })();
 function setLowFx(on){ save.lowfx = !!on; window.LOWFX_ON = save.lowfx; store(); resize(); if (document.body) document.body.classList.toggle('lowfx', save.lowfx); }
@@ -931,6 +933,7 @@ window.__rsFail = (pid, why) => { delete RS.pend[pid]; delete PAY_PENDING[pid]; 
 const TG_CFG = { bot: 'poymay_menya_bot', links: {"shop_vip":["https://t.me/$JO4dBaYzkEgqHgAAvY2R7pWMxzY",150],"shop_month":["https://t.me/$84a19qYzkEgrHgAA3GHwRfPOxPk",100],"shop_pass":["https://t.me/$5sEie6YzkEgsHgAAnaEWbW2Ox4g",175],"shop_royal":["https://t.me/$WueFeqYzkEgtHgAA1DeNFC7Y9tw",100],"shop_legend":["https://t.me/$CiVxkKYzkEguHgAAzYQtqvvDW7E",200],"shop_p_gold":["https://t.me/$-b-0YKYzkEgvHgAARHfGBFbHs64",250],"shop_p_tiger":["https://t.me/$aUfMX6YzkEgwHgAAhnlXAwXLheM",350],"shop_p_robot":["https://t.me/$oRzswKYzkEgxHgAA1ZJ2jFZmw4I",400],"shop_p_emp":["https://t.me/$yFmfp6YzkEgyHgAAYZtioeWVDJg",500],"shop_w_mil":["https://t.me/$Xw0dmKYzkEgzHgAA0GKMGNb4O8U",2495],"shop_w_olig":["https://t.me/$vcHsb6YzkEg0HgAAgT2u7YA5EPk",4995],"shop_w_throne":["https://t.me/$AFiGJ6YzkEg1HgAA1ZAR5nU7BlY",7495],"shop_bxp":["https://t.me/$9zyYQKYzkEg2HgAAu_zPEz0HDbc",25],"shop_bgold":["https://t.me/$RWwum6YzkEg3HgAAAdG5qQmfh08",40],"shop_noads":["https://t.me/$yuwQsqYzkEg4HgAAmDusffv7BeI",100],"shop_x2":["https://t.me/$602A8KYzkEg5HgAAkDuIemS6VEc",150],"shop_idle24":["https://t.me/$Onzg9aYzkEg6HgAATTIJSrok2Wg",75],"shop_idle2":["https://t.me/$_AlYOKYzkEg7HgAAn1r2pKa8970",125],"shop_auto":["https://t.me/$b429nqYzkEg8HgAAt13bAURqDps",75],"shop_autoHero":["https://t.me/$ACEyFaYzkEg9HgAAEmXpzOUuCa8",50],"shop_autoPet":["https://t.me/$ucXCC6YzkEg-HgAAT2xoPwvwaRg",50],"shop_autoCombo":["https://t.me/$HL5bV6YzkEg_HgAAWTIH2epGw_s",125],"shop_slot":["https://t.me/$00puKqYzkEhAHgAAiI-24CAxY3Y",75],"shop_g80":["https://t.me/$W-IQOqYzkEhBHgAARDRXzUoKFOA",50],"shop_g450":["https://t.me/$pCmLJqYzkEhCHgAASdF73DU2D20",225],"shop_g1000":["https://t.me/$03hxk6YzkEhDHgAAY1IlrDb-uN4",450],"shop_g2500":["https://t.me/$5hVN2qYzkEhEHgAAQgTl9vseP84",995],"starter":["https://t.me/$tCDmPqYzkEhFHgAAViInaDfiG6U",50],"deal_d_leg":["https://t.me/$9Tod6KYzkEhGHgAAsEnudc5xZA0",75],"deal_d_gems":["https://t.me/$AEy7RaYzkEhHHgAATbLF-Y9IDKo",100],"deal_d_royal":["https://t.me/$wdW2raYzkEhIHgAAzndXuCGUJvY",75],"hero_lion":["https://t.me/$e9ZvVqYzkEhJHgAA_X_bApcSA00",100],"hero_dragon":["https://t.me/$TlXSS6YzkEhKHgAAwnL0tBX-l1k",250],"hero_unicorn":["https://t.me/$qmEHMKYzkEhLHgAARhCeb6vzCYs",350],"hero_peacock":["https://t.me/$Utrs2qYzkEhMHgAAVyAfbITacMU",500],"hero_cyber":["https://t.me/$F83luKYzkEhNHgAAo7SabR_V1Tw",745],"hero_tiger":["https://t.me/$eR4G3aYzkEhOHgAAweKS_cfYscw",150],"hero_rex":["https://t.me/$C4AmLqYzkEhPHgAAkzkUawGnd3M",300],"hero_fairy":["https://t.me/$ckvrRqYzkEhQHgAAJQTSxTCw9VU",400],"hero_flamingo":["https://t.me/$5VPMmaYzkEhRHgAAeu5hTxfcUo0",595],"hero_alien":["https://t.me/$rbDo2aYzkEhSHgAALByu8DURaAE",995],"pet_ghost":["https://t.me/$E-JYlKYzkEhTHgAA78CXjX88f3M",75],"pet_babydragon":["https://t.me/$3Xg6SKYzkEhUHgAAYI152zULkw4",150],"pet_eagle":["https://t.me/$pPeWW6YzkEhVHgAA3EZjQ_sFKOQ",250],"pet_unipet":["https://t.me/$_b8tyqYzkEhWHgAANGzooVYyOeo",350],"pet_robodog":["https://t.me/$jNe0B6YzkEhXHgAAFCCGCslr1uw",500],"glow_gold":["https://t.me/$IprPgKYzkEhYHgAAwawi0-LP1BY",50],"glow_neon":["https://t.me/$kLfqZaYzkEhZHgAAVmAcVZ9Y5yw",75],"glow_fire":["https://t.me/$xNXa6aYzkEhaHgAAvowIRc_VyuU",100],"glow_rainbow":["https://t.me/$Y91F96YzkEhbHgAAn0HvZ-ish_4",125],"glow_royal":["https://t.me/$nJ6_y6YzkEhcHgAAdHylCVMfo_E",200],"theme_gold":["https://t.me/$Fr3maKYzkEhdHgAAL3q8s01nG5A",100],"theme_sakura":["https://t.me/$EqYjlqYzkEheHgAAiszoCG3C9RA",125],"theme_neon":["https://t.me/$FdxeraYzkEhfHgAA-8LBGNOTsF8",150],"theme_aurora":["https://t.me/$_2AsD6YzkEhgHgAA3DCobnNSEg4",175]} }; // links: { id_товара: ['https://t.me/$...', звёзд] }
 // Реклама в Telegram: впишите сюда blockId из кабинета partner.adsgram.ai (например 'int-12345'). Пусто = в Telegram рекламы нет, награды даются сразу.
 const ADSGRAM_BLOCK = '63481';
+const BUG_URL = 'https://poymay-bot.volobzdeywork.workers.dev/bug';
 const tgNoAdNet = () => !!(TGX.app && !ADSGRAM_BLOCK);
 const TGX = { on: (() => { try { return /tgWebApp/.test(location.hash + location.search); } catch (e){ return false; } })(), app: null, pushT: 0, pending: null, pend: {},
   push(js){ if (!this.app || !this.app.CloudStorage) return; this.pending = js; if (this.pushT) return;
@@ -1223,6 +1226,14 @@ function renderSettings(){
   const al2 = $('autoLine'); $('autoLine2').innerHTML = al2 ? al2.innerHTML : '';
 }
 $('fxTog').addEventListener('click', () => { setLowFx(!save.lowfx); renderDen(); });
+function fsIsOn(){ try { if (TGX.app && TGX.app.requestFullscreen) return !!TGX.app.isFullscreen; return !!(document.fullscreenElement || document.webkitFullscreenElement); } catch (e){ return false; } }
+function fsCanUse(){ try { if (TGX.app) return !!(TGX.app.requestFullscreen && TGX.app.isVersionAtLeast && TGX.app.isVersionAtLeast('8.0')); const d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); } catch (e){ return false; } }
+function renderFs(){ const b = $('fsTog'); if (!b) return; if (!fsCanUse()){ b.disabled = true; b.textContent = '📱 Во весь экран — не поддерживается на этом устройстве'; return; } b.disabled = false; b.textContent = fsIsOn() ? '↙️ Выйти из полного экрана' : '📱 Во весь экран'; }
+function toggleFs(){ try { if (TGX.app && TGX.app.requestFullscreen){ if (TGX.app.isFullscreen) TGX.app.exitFullscreen(); else TGX.app.requestFullscreen(); save.fullscreen = !TGX.app.isFullscreen; store(); }
+  else { const d = document.documentElement; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d); } } catch (e) {} setTimeout(renderFs, 500); }
+$('fsTog').addEventListener('click', toggleFs);
+document.addEventListener('fullscreenchange', () => { renderFs(); resize(); });
+setTimeout(renderFs, 0);
 $('walletBox').addEventListener('click', () => { tab = 'help'; visitCode = null; renderDen(); try { const el2 = $('currSect'); if (el2 && el2.scrollIntoView) el2.scrollIntoView({ block: 'start' }); } catch (_) {} });
 $('langBox').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b) return; save.lang = b.dataset.lang; save.langChosen = true; store(); if (b.dataset.lang === 'ru' || b.dataset.lang === 'uk'){ location.reload(); return; } renderDen(); applyLang(); });
 $('autoLine2').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const real = $('autoLine').querySelector('#' + b.id); if (real) real.click(); });
@@ -1453,6 +1464,13 @@ $('bugClose').onclick = () => { state = 'den'; show('den'); };
 $('bugSave').onclick = () => {
   const txt = ($('bugText').value || '').trim(); if (txt.length < 5){ $('bugOut').innerHTML = '<div class="note">Опиши ошибку чуть подробнее.</div>'; return; }
   const full = bugReportText(txt); save.bugs.push({ at: Date.now(), text: full }); store(); $('bugText').value = '';
+  if (TGX.app && TGX.app.initData){
+    $('bugOut').innerHTML = '<div class="note">Отправляю разработчику…</div>';
+    fetch(BUG_URL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ initData: TGX.app.initData, text: full }) })
+      .then(r => { $('bugOut').innerHTML = r.ok ? '<div class="note">✅ Отчёт отправлен разработчику. Спасибо!</div>' : '<div class="note">Не получилось отправить. Отчёт сохранён, попробуй позже.</div>'; })
+      .catch(() => { $('bugOut').innerHTML = '<div class="note">Нет связи. Отчёт сохранён, попробуй позже.</div>'; });
+    return;
+  }
   $('bugOut').innerHTML = `<div class="note" style="text-align:left">Отчёт сохранён ✓ ${BUG_EMAIL ? `Отправь его на почту <b>${esc(BUG_EMAIL)}</b>: <a href="mailto:${encodeURIComponent(BUG_EMAIL)}?subject=${encodeURIComponent('Баг в игре «Поймай меня»')}&body=${encodeURIComponent(full)}">открыть письмо</a>.` : 'Почта для отчётов появится позже. Пока можно скопировать текст отчёта.'}</div><button class="big ghost" id="bugCopy">Скопировать отчёт</button>`;
   $('bugCopy').onclick = () => { try { navigator.clipboard.writeText(full).then(() => { $('bugCopy').textContent = 'Скопировано ✓'; }, () => { $('bugCopy').textContent = 'Не вышло'; }); } catch (_) { $('bugCopy').textContent = 'Не вышло'; } };
 };
@@ -2432,7 +2450,9 @@ function fireUlt(){
   for (const p of S.players) S.booms.push({ x: p.x, y: p.y, r: Math.max(W, H), t: 0, col: '124,220,90' });
   banner('🦨 Супер-облако!');
 }
-$('ult').onclick = () => fireUlt();
+$('ult').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fireUlt(); });
+$('ult').addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
+$('ult').onclick = e => { if (e.detail === 0) fireUlt(); };
 
 // --- прокачка в забеге
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -2522,7 +2542,7 @@ function autoBuyMeta(){
 }
 function renderAutoLine(){
   const own = autoOwned();
-  $('autoLine').innerHTML = own ? `<div class="row"><div class="ic">🤖</div><div class="tx"><div class="t">Автопрокачка ${save.autoOn !== false ? 'включена' : 'выключена'}</div><div class="d">${save.bought.auto ? 'Куплена навсегда' : 'Ещё ' + timeLeft(save.autoUntil - Date.now())}</div></div><button class="ghost" id="autoTog">${save.autoOn !== false ? 'Выключить' : 'Включить'}</button></div><div class="row"><div class="ic">💰</div><div class="tx"><div class="t">Автопокупка прокачки за монеты ${save.autoMeta !== false ? 'включена' : 'выключена'}</div><div class="d">Монеты сами тратятся на Силу, Здоровье, Богатство и остальное в Норе</div></div><button class="ghost" id="autoMetaTog">${save.autoMeta !== false ? 'Выключить' : 'Включить'}</button></div>`
+  $('autoLine').innerHTML = own ? `<div class="row"><div class="ic">🤖</div><div class="tx"><div class="t">Автопрокачка ${save.autoOn !== false ? 'включена' : 'выключена'}</div><div class="d">${save.bought.auto ? 'Куплена навсегда' : '⏱ Временная, за рекламу: осталось ' + timeLeft(save.autoUntil - Date.now()) + '. Потом выключится сама'}</div></div><button class="ghost" id="autoTog">${save.autoOn !== false ? 'Выключить' : 'Включить'}</button></div><div class="row"><div class="ic">💰</div><div class="tx"><div class="t">Автопокупка прокачки за монеты ${save.autoMeta !== false ? 'включена' : 'выключена'}</div><div class="d">Монеты сами тратятся на Силу, Здоровье, Богатство и остальное в Норе${save.bought.auto ? '' : ' — пока действует автопрокачка'}</div></div><button class="ghost" id="autoMetaTog">${save.autoMeta !== false ? 'Выключить' : 'Включить'}</button></div>`
     : `<div class="row"><div class="ic">🤖</div><div class="tx"><div class="t">Автопрокачка</div><div class="d">Улучшения в забеге выбираются сами, а монеты сами тратятся на прокачку в Норе</div></div><button class="alt" id="autoAd2">📺 15 мин</button></div>`;
 }
 $('autoLine').addEventListener('click', e => {
@@ -3070,6 +3090,8 @@ if (!save.lang){ save.lang = detectLang(); store(); }
     try {
       const app = window.Telegram && window.Telegram.WebApp; if (!app || !app.initData) return; TGX.app = app; document.body.classList.add('tg'); if (ADSGRAM_BLOCK){ try { const ag = document.createElement('script'); ag.src = 'https://sad.adsgram.ai/js/sad.min.js'; ag.async = true; document.head.appendChild(ag); } catch (e) {} }
       try { app.ready(); app.expand(); app.disableVerticalSwipes && app.disableVerticalSwipes(); app.setHeaderColor && app.setHeaderColor('#14101f'); app.setBackgroundColor && app.setBackgroundColor('#14101f'); } catch (e) {}
+      const fsSync = () => { try { const on = !!app.isFullscreen, a = app.safeAreaInset || {}, c = app.contentSafeAreaInset || {}; window.__fsTop = on ? (a.top || 0) + (c.top || 0) : 0; document.documentElement.style.setProperty('--fsTop', window.__fsTop + 'px'); document.body.classList.toggle('tgfs', on); resize(); renderFs(); } catch (e) {} };
+      try { app.onEvent('fullscreenChanged', fsSync); app.onEvent('safeAreaChanged', fsSync); app.onEvent('contentSafeAreaChanged', fsSync); app.onEvent('fullscreenFailed', () => { save.fullscreen = false; store(); renderFs(); }); fsSync(); if (save.fullscreen && !app.isFullscreen && app.requestFullscreen) app.requestFullscreen(); } catch (e) {}
       try { app.onEvent('deactivated', () => { if (state === 'run') pauseGame(); SND.suspend(true); }); app.onEvent('activated', () => SND.suspend(false)); } catch (e) {}
       if (TG_CFG.bot) SHARE_URL = 'https://t.me/' + TG_CFG.bot;
       const u = (app.initDataUnsafe && app.initDataUnsafe.user) || {};
