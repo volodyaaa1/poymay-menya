@@ -688,16 +688,17 @@ const CHEST_SHOP = [
   { k: 'wood', cur: 'coins', base: 150 }, { k: 'iron', cur: 'coins', base: 1500 }, { k: 'silver', cur: 'ad' },
   { k: 'gold', cur: 'gems', price: 40 }, { k: 'diamond', cur: 'gems', price: 120 }, { k: 'mythic', cur: 'gems', price: 300 }, { k: 'cosmic', cur: 'gems', price: 800 }];
 const chestPrice = c => c.cur === 'coins' ? Math.round(c.base * stageGold(save.maxStage)) : c.price;
-let SHARE_URL = 'https://yandex.ru/games/';
+let SHARE_URL = 'https://t.me/poymay_menya_bot/play';
+const shareUrl = () => /^https:\/\/t\.me\//.test(SHARE_URL) ? SHARE_URL + '?startapp=' + save.refCode : SHARE_URL;
 const shareText = extra => `Играю в «Поймай меня» 🦝 — ${extra} Мой код друга: ${save.refCode}`;
 function shareLinks(extra){
-  const t = encodeURIComponent(shareText(extra)), u = encodeURIComponent(SHARE_URL);
+  const t = encodeURIComponent(shareText(extra)), u = encodeURIComponent(shareUrl());
   if (TGX.app && TG_CFG.bot) return `<div class="share"><button class="tginv" data-tginv="1">📨 Пригласить друзей в Telegram</button></div>`;
   return YG.sdk ? '' : `<div class="share extlinks"><a href="https://max.ru/:share?text=${t}%20${u}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#4f7bff,#9b4dff);color:#fff">MAX</a><a href="https://vk.com/share.php?url=${u}&title=${t}" target="_blank" rel="noopener">ВКонтакте</a><a href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a><a href="https://wa.me/?text=${t}%20${u}" target="_blank" rel="noopener">WhatsApp</a><a href="https://connect.ok.ru/offer?url=${u}&title=${t}" target="_blank" rel="noopener">Одноклассники</a><button class="ghost" data-copy="1">Копировать</button></div>`;
 }
 // --- тексты, которые игрок копирует и вставляет
-const VIDEO_TXT = () => `🦝 Поймай меня — смогу продержаться до босса? 😱\nБесплатная игра: енот против всего двора, 1 000 000 районов, питомцы, планеты и боссы!\n🎁 Мой код друга: ${save.refCode} — введи его в игре и получи бонус\n▶️ Играть: ${SHARE_URL}\n#поймайменя #игры #shorts #играбесплатно #яндексигры #енот #мобильныеигры #gaming #рекомендации`;
-const REF_TXT = () => `Го играть в «Поймай меня» 🦝 — бегаешь енотом, отбиваешься от орды врагов, качаешь героев и питомцев, летаешь по планетам. Бесплатно, прямо в браузере!\n🎁 Введи мой код ${save.refCode} — получишь 50 💎 на старт.\n▶️ ${SHARE_URL}`;
+const VIDEO_TXT = () => `🦝 Поймай меня — смогу продержаться до босса? 😱\nБесплатная игра: енот против всего двора, 1 000 000 районов, питомцы, планеты и боссы!\n🎁 Мой код друга: ${save.refCode} — введи его в игре и получи бонус\n▶️ Играть: ${shareUrl()}\n#поймайменя #игры #shorts #играбесплатно #яндексигры #енот #мобильныеигры #gaming #рекомендации`;
+const REF_TXT = () => `Го играть в «Поймай меня» 🦝 — бегаешь енотом, отбиваешься от орды врагов, качаешь героев и питомцев, летаешь по планетам. Бесплатно, прямо в браузере!\n🎁 Введи мой код ${save.refCode} — получишь 50 💎 на старт.\n▶️ ${shareUrl()}`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-copytxt]'); if (!b) return; const el2 = $(b.dataset.copytxt), txt = el2 ? el2.textContent : '';
   try { navigator.clipboard.writeText(txt).then(() => { b.textContent = '✅ Скопировано'; }, () => { b.textContent = 'Выдели текст и скопируй'; }); } catch (_) { b.textContent = 'Выдели текст и скопируй'; } });
 const REC = { on: false };
@@ -936,6 +937,10 @@ const TG_CFG = { bot: 'poymay_menya_bot', links: {"shop_vip":["https://t.me/$JO4
 // Реклама в Telegram: впишите сюда blockId из кабинета partner.adsgram.ai (например 'int-12345'). Пусто = в Telegram рекламы нет, награды даются сразу.
 const ADSGRAM_BLOCK = '63481';
 const BUG_URL = 'https://poymay-bot.volobzdeywork.workers.dev/bug';
+function tgHit(){ try { if (!TGX.app || !TGX.app.initData) return;
+  fetch(BUG_URL.replace('/bug', '/hit'), { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ initData: TGX.app.initData, code: save.refCode, ref: save.refBy || '' }) })
+    .then(r => r.ok ? r.json() : null).then(j => { if (!j || typeof j.invited !== 'number') return; const had = save.refInvited || 0;
+      if (j.invited > had){ const k = j.invited - had; save.refInvited = j.invited; save.gems += 50 * k; save.friend += 10 * k; store(); dailyMsg = '🤝 По твоей ссылке пришли новые друзья: ' + k + '! +' + (50 * k) + ' 💎'; renderDen(); } }).catch(() => {}); } catch (e) {} }
 const tgNoAdNet = () => !!(TGX.app && !ADSGRAM_BLOCK);
 const TGX = { on: (() => { try { return /tgWebApp/.test(location.hash + location.search); } catch (e){ return false; } })(), app: null, pushT: 0, pending: null, pend: {},
   push(js){ if (!this.app || !this.app.CloudStorage) return; this.pending = js; if (this.pushT) return;
@@ -1730,7 +1735,7 @@ function refTopHTML(){
 }
 function renderFriends(){
   if (visitCode){ $('friendBox').innerHTML = visitHTML(); return; }
-  $('friendBox').innerHTML = `<div class="evhead" style="border-color:#ffb3d9;background:linear-gradient(135deg,#3d1f33,#22263a)"><div class="t">🤝 Пригласи друга</div><div class="d">Друг вводит твой код → вы оба получаете 50 💎 и 10 🤝, а ты получаешь 10% монет, которые друг зарабатывает в игре.</div>
+  $('friendBox').innerHTML = `<div class="evhead" style="border-color:#ffb3d9;background:linear-gradient(135deg,#3d1f33,#22263a)"><div class="t">🤝 Пригласи друга</div><div class="d">${TGX.app ? 'Друг заходит по твоей ссылке или вводит твой код → вы оба получаете 50 💎 и 10 🤝. Награда за каждого нового друга.' : 'Друг вводит твой код → вы оба получаете 50 💎 и 10 🤝, а ты получаешь 10% монет, которые друг зарабатывает в игре.'}</div>
     <div class="refcode">${save.refCode}</div>${shareLinks('присоединяйся!')}</div>
     <div class="sect">Ввести код друга</div>${save.refUsed ? '<div class="sub">Код друга уже активирован ✓</div>' : '<div class="two"><input class="code" id="refIn" maxlength="8" placeholder="КОД ДРУГА" aria-label="Код друга"><button id="refGo">Активировать</button></div><div class="sub" id="refMsg" style="margin-top:6px"></div>'}
     <div class="sect">📝 Текст-приглашение — скопируй и отправь</div><div class="cpy" id="refTxt">${esc(REF_TXT())}</div><button class="big ghost" data-copytxt="refTxt">📋 Скопировать приглашение</button>
@@ -1738,16 +1743,16 @@ function renderFriends(){
     <div class="two"><input class="code" id="frIn" maxlength="8" placeholder="КОД ДРУГА" aria-label="Код друга для добавления"><button id="frAdd">Добавить</button></div><div class="sub" id="frMsg" style="margin-top:6px"></div>
     ${friendRow('ADMIN', ADMIN.n, ADMIN.d, ADMIN.e)}
     ${save.friends.map(c => friendRow(c, 'Друг ' + esc(c), 'Заходи помогать', '🦊')).join('')}
-    <div class="note">Демо: чтобы друзья видели друг друга, били одного рейд-босса вместе и общались в чате, нужен свой сервер. Сейчас рейд и список друзей работают только на этом устройстве.</div>
+    ${TGX.app ? '' : '<div class="note">Демо: чтобы друзья видели друг друга, били одного рейд-босса вместе и общались в чате, нужен свой сервер. Сейчас рейд и список друзей работают только на этом устройстве.</div>'}
     ${raidHTML()}
     <div class="sect">🎬 Ролик для YouTube Shorts, TikTok, RuTube, VK Клипов</div>
     <div class="row"><div class="ic">🎬</div><div class="tx"><div class="t">Сними ролик прямо в игре</div><div class="d">Во время забега нажми 🎬 слева сверху — игра запишет 15 секунд вертикального видео с названием и твоим кодом друга. Потом скачай или поделись, а текст под видео скопируй готовый.</div></div></div>
     <div class="share extlinks"><a href="https://www.youtube.com/upload" target="_blank" rel="noopener" style="background:#d62c2c">YouTube</a><a href="https://www.tiktok.com/upload" target="_blank" rel="noopener" style="background:#111;box-shadow:inset 0 0 0 2px #25f4ee">TikTok</a><a href="https://studio.rutube.ru/" target="_blank" rel="noopener" style="background:#1d1f3f">RuTube</a><a href="https://vk.com/clips" target="_blank" rel="noopener" style="background:#2d6ad6">VK Клипы</a></div>
-    <div class="sect">Приглашено друзей: ${save.refInvited || 0} · доход от друзей: ${COIN_HTML} 0</div>
+    <div class="sect">Приглашено друзей: ${save.refInvited || 0}${TGX.app ? '' : ' · доход от друзей: ' + COIN_HTML + ' 0'}</div>
     ${refTopHTML()}
     <div class="sect">🤝 Магазин дружбы</div>` + FRIEND_SHOP.map(x => { const own = x.skin && save.skins[x.skin];
       return `<div class="row"><div class="ic">${x.e}</div><div class="tx"><div class="t">${x.n}</div></div><button data-fs="${x.id}" ${own || save.friend < x.cost ? 'disabled' : ''}>${own ? 'Есть' : '🤝 ' + x.cost}</button></div>`; }).join('') +
-    '<div class="note">Демо: чтобы доход от друзей работал по-настоящему, нужен свой сервер — в прототипе его нет. Здесь можно ввести любой код, кроме своего.</div>';
+    (TGX.app ? '' : '<div class="note">Демо: чтобы доход от друзей работал по-настоящему, нужен свой сервер — в прототипе его нет. Здесь можно ввести любой код, кроме своего.</div>');
 }
 $('friendBox').addEventListener('click', e => {
   const vb = e.target.closest('button[data-visit]'); if (vb){ visitCode = vb.dataset.visit; visitMsg = ''; sfx('coin'); renderDen(); return; }
@@ -1758,11 +1763,11 @@ $('friendBox').addEventListener('click', e => {
   if (e.target.closest('#raidAd')){ const go = () => { save.raid.tries++; store(); renderDen(); }; if (noAds()) go(); else showAd(go); return; }
   if (e.target.closest('#raidGem')){ if (save.gems < 20) return; save.gems -= 20; save.raid.tries++; store(); renderDen(); return; }
   if (e.target.closest('#frAdd')){ const v = ($('frIn').value || '').trim().toUpperCase(); if (v.length < 4 || v === save.refCode || save.friends.includes(v)){ $('frMsg').textContent = 'Нужен новый код друга, не твой.'; return; } save.friends.push(v); store(); renderDen(); return; }
-  if (e.target.closest('#refGo')){ const v = ($('refIn').value || '').trim().toUpperCase(); if (v.length < 4 || v === save.refCode){ $('refMsg').textContent = 'Нужен код друга, не твой.'; return; } save.refUsed = true; save.gems += 50; save.friend += 10; store(); renderDen(); return; }
+  if (e.target.closest('#refGo')){ const v = ($('refIn').value || '').trim().toUpperCase(); if (v.length < 4 || v === save.refCode){ $('refMsg').textContent = 'Нужен код друга, не твой.'; return; } save.refUsed = true; save.refBy = v; save.gems += 50; save.friend += 10; store(); renderDen(); tgHit(); return; }
   const fs = e.target.closest('button[data-fs]'); if (fs){ const x = FRIEND_SHOP.find(k => k.id === fs.dataset.fs); if (save.friend < x.cost) return; save.friend -= x.cost; if (x.skin){ save.skins[x.skin] = true; save.skin = x.skin; store(); renderDen(); return; } store(); openChestMeta(x.chest); }
 });
 document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('button[data-copy]'); if (!c) return;
-  const txt = shareText('присоединяйся!') + ' ' + SHARE_URL;
+  const txt = shareText('присоединяйся!') + ' ' + shareUrl();
   try { navigator.clipboard.writeText(txt).then(() => { c.textContent = 'Скопировано ✓'; }, () => { c.textContent = 'Не вышло'; }); } catch (_) { c.textContent = 'Не вышло'; } });
 function renderPass(){
   const L = passLvl(), xpIn = save.passXp - L * PASS_STEP;
@@ -2646,9 +2651,13 @@ function showAd(done){
     try { YG.sdk.adv.showRewardedVideo({ callbacks: { onRewarded: () => { got = true; }, onClose: fin, onError: () => { fin(); } } }); } catch (e){ fin(); } return; }
   if (TGX.app){ const ok = () => { save.adsWatched = (save.adsWatched || 0) + 1; if (save.adsWatched >= AD_GLOW_NEED) save.glows.adlegend = true; store(); done(); };
     if (!ADSGRAM_BLOCK || !window.Adsgram){ ok(); return; }
-    if (TGX.adOn) return; TGX.adOn = true; if (state === 'run') pauseGame(); SND.suspend(true);
-    const fin = () => { TGX.adOn = false; SND.suspend(false); };
-    try { window.Adsgram.init({ blockId: ADSGRAM_BLOCK, debug: false }).show().then(r => { fin(); if (r && r.done) ok(); }).catch(() => { fin(); dailyMsg = '📺 Реклама сейчас недоступна — награда выдана так'; ok(); }); } catch (e){ fin(); ok(); } return; }
+    if (TGX.adOn && Date.now() - TGX.adOn < 90000) return; TGX.adOn = Date.now(); if (state === 'run') pauseGame(); SND.suspend(true);
+    const say = m => { dailyMsg = m; try { banner(m); } catch (e) {} };
+    const fin = () => { TGX.adOn = 0; SND.suspend(false); };
+    try { if (!TGX.ag) TGX.ag = window.Adsgram.init({ blockId: ADSGRAM_BLOCK, debug: false });
+      TGX.ag.show().then(r => { fin(); if (r && r.done) ok(); else say('📺 Награда даётся за просмотр рекламы до конца'); })
+        .catch(() => { fin(); say('📺 Новой рекламы пока нет — награда выдана без неё'); ok(); });
+    } catch (e){ fin(); ok(); } return; }
   if ($('ad').classList.contains('on')) return; let t = 3; $('adt').textContent = t; $('ad').classList.add('on');
   const iv = setInterval(() => { t--; $('adt').textContent = t; if (t <= 0){ clearInterval(iv); $('ad').classList.remove('on'); save.adsWatched = (save.adsWatched || 0) + 1; if (save.adsWatched >= AD_GLOW_NEED) save.glows.adlegend = true; store(); done(); } }, 1000); }
 $('x2').onclick = () => { $('x2').disabled = true; const go = () => { reward *= 2; $('resCoins').innerHTML = COIN_HTML + ' ' + fmt(reward); }; if (noAds()) go(); else showAd(go); };
@@ -3117,16 +3126,16 @@ if (!save.lang){ save.lang = detectLang(); store(); }
       const fsSync = () => { try { const on = !!app.isFullscreen, a = app.safeAreaInset || {}, c = app.contentSafeAreaInset || {}; window.__fsTop = on ? (a.top || 0) + (c.top || 0) : 0; document.documentElement.style.setProperty('--fsTop', window.__fsTop + 'px'); document.body.classList.toggle('tgfs', on); resize(); renderFs(); } catch (e) {} };
       try { app.onEvent('fullscreenChanged', fsSync); app.onEvent('safeAreaChanged', fsSync); app.onEvent('contentSafeAreaChanged', fsSync); app.onEvent('fullscreenFailed', () => { save.fullscreen = false; store(); renderFs(); }); fsSync(); if (save.fullscreen && !app.isFullscreen && app.requestFullscreen) app.requestFullscreen(); if (save.orLock && app.lockOrientation) app.lockOrientation(); } catch (e) {}
       try { app.onEvent('deactivated', () => { if (state === 'run') pauseGame(); SND.suspend(true); }); app.onEvent('activated', () => SND.suspend(false)); } catch (e) {}
-      if (TG_CFG.bot) SHARE_URL = 'https://t.me/' + TG_CFG.bot;
+      if (TG_CFG.bot) SHARE_URL = 'https://t.me/' + TG_CFG.bot + '/play';
       const u = (app.initDataUnsafe && app.initDataUnsafe.user) || {};
       try { const ln = (u.language_code || '').slice(0, 2); if (ln && TR[ln] && !save.langChosen) save.lang = ln; } catch (e) {}
       // облачное сохранение Telegram: берём то, что новее
       const cs = await TGX.pull(); if (cs && cs.meta && (cs.savedAt || 0) > (save.savedAt || 0) + 1000) save = mergeSave(cs);
       // пришёл по ссылке друга: t.me/бот?startapp=КОД
       const sp = String((app.initDataUnsafe && app.initDataUnsafe.start_param) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (sp.length >= 4 && sp !== save.refCode){ if (!save.refUsed){ save.refUsed = true; save.gems += 50; save.friend += 10; dailyMsg = '🎁 Ты пришёл по приглашению друга: +50 💎!'; } if (!save.friends.includes(sp)) save.friends.push(sp); }
+      if (sp.length >= 4 && sp !== save.refCode){ if (!save.refUsed){ save.refUsed = true; save.refBy = sp; save.gems += 50; save.friend += 10; dailyMsg = '🎁 Ты пришёл по приглашению друга: +50 💎!'; } if (!save.friends.includes(sp)) save.friends.push(sp); }
       for (const pid in TG_CFG.links) YG.catalog[pid] = { price: '⭐ ' + TG_CFG.links[pid][1] };
-      try { fetch(BUG_URL.replace('/bug', '/hit'), { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ initData: app.initData }) }).catch(() => {}); } catch (e) {}
+      tgHit();
       store(); renderDen(); if (typeof applyLang === 'function') applyLang();
     } catch (e) {}
   };
