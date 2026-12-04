@@ -233,7 +233,7 @@ textarea.code{min-height:110px;text-transform:none;resize:vertical}
     <div class="two" style="margin-top:6px"><button class="ghost" id="voiceTog"></button><button class="ghost" id="muteTog"></button></div>
     <div class="note">Музыка и эффекты создаются прямо в игре. Голос диктора — встроенный голос твоего устройства, на разных телефонах звучит по-разному.</div>
     <div class="sect">📱 Экран</div><button class="big ghost" id="fsTog">📱 Во весь экран</button><button class="big ghost" id="orTog" style="margin-top:6px;display:none">🔄 Закрепить поворот экрана</button><div class="note">Игру можно держать и вертикально, и горизонтально — просто поверни телефон (автоповорот должен быть включён).</div>
-    <div class="sect">🪶 Графика</div><button class="big ghost" id="fxTog"></button><div class="note">Лёгкая графика: меньше частиц, без свечения, тряски и фоновой анимации, меньше пикселей. Включай, если телефон или компьютер тормозит. Игра сама предложит её, если заметит рывки.</div>
+    <div class="sect">🪶 Графика</div><button class="big ghost" id="fxTog"></button><button class="big ghost" id="ecoTog" style="margin-top:6px"></button><div class="note">Лёгкая графика: меньше частиц, без свечения, тряски и фоновой анимации, меньше пикселей. Включай, если телефон или компьютер тормозит. Игра сама предложит её, если заметит рывки.</div>
     <div class="sect">🛡️ Античит</div><div class="sub" id="acBox"></div>
     <div class="sect">🤖 Автопрокачка</div><div id="autoLine2"></div>
     <div class="sect">🐞 Ошибки</div><button class="big ghost" id="bugOpen">🐞 Нашёл баг? Напиши нам</button>
@@ -320,7 +320,7 @@ textarea.code{min-height:110px;text-transform:none;resize:vertical}
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const $ = id => document.getElementById(id);
 let W = 0, H = 0;
-function resize(){ const d = Math.min(window.devicePixelRatio || 1, window.LOWFX_ON ? 1.5 : 3); W = innerWidth; H = innerHeight - (window.__fsTop || 0); cv.width = W * d; cv.height = H * d; window.SPR_R = d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); }
+function resize(){ const d = Math.min(window.devicePixelRatio || 1, window.LOWFX_ON ? 1.5 : 2); W = innerWidth; H = innerHeight - (window.__fsTop || 0); cv.width = W * d; cv.height = H * d; window.SPR_R = d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener('resize', resize); resize();
 (function(){ try { const pr = Object.getPrototypeOf(ctx), d = pr && Object.getOwnPropertyDescriptor(pr, 'shadowBlur'); if (d && d.set) Object.defineProperty(ctx, 'shadowBlur', { get(){ return d.get.call(this); }, set(v){ d.set.call(this, window.LOWFX_ON ? 0 : v); } }); } catch (e) {} })();
 function setLowFx(on){ save.lowfx = !!on; window.LOWFX_ON = save.lowfx; store(); resize(); if (document.body) document.body.classList.toggle('lowfx', save.lowfx); }
@@ -1228,6 +1228,9 @@ function renderSettings(){
   const al2 = $('autoLine'); $('autoLine2').innerHTML = al2 ? al2.innerHTML : '';
 }
 $('fxTog').addEventListener('click', () => { setLowFx(!save.lowfx); renderDen(); });
+const renderEco = () => { const b = $('ecoTog'); if (b) b.textContent = save.eco ? '🔋 Экономия батареи: ВКЛ (30 кадров/с, телефон меньше греется)' : '🔋 Экономия батареи: выкл (60 кадров/с)'; };
+$('ecoTog').addEventListener('click', () => { save.eco = !save.eco; store(); renderEco(); });
+setTimeout(renderEco, 0);
 function fsIsOn(){ try { if (TGX.app && TGX.app.requestFullscreen) return !!TGX.app.isFullscreen; return !!(document.fullscreenElement || document.webkitFullscreenElement); } catch (e){ return false; } }
 function fsCanUse(){ try { if (TGX.app) return !!(TGX.app.requestFullscreen && TGX.app.isVersionAtLeast && TGX.app.isVersionAtLeast('8.0')); const d = document.documentElement; return !!(d.requestFullscreen || d.webkitRequestFullscreen); } catch (e){ return false; } }
 function renderFs(){ try { renderOr(); } catch (e) {} const q = $('fsQuick'); if (q){ q.style.display = fsCanUse() ? '' : 'none'; q.textContent = fsIsOn() ? '↙' : '⛶'; } const b = $('fsTog'); if (!b) return; if (!fsCanUse()){ b.disabled = true; b.textContent = '📱 Во весь экран — не поддерживается на этом устройстве'; return; } b.disabled = false; b.textContent = fsIsOn() ? '↙️ Выйти из полного экрана' : '📱 Во весь экран'; }
@@ -1978,6 +1981,8 @@ function fixEmoDom(root){
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())){ const v = n.nodeValue; if (v && /[\u{1F000}-\u{1FFFF}]/u.test(v)){ const f = fixEmo(v); if (f !== v) n.nodeValue = f; } }
 }
 try { new MutationObserver(ms => { if (!EMO_BAD) emoTest(); if (!Object.keys(EMO_BAD).length) return; for (const m of ms){ if (m.type === 'characterData') { const v = m.target.nodeValue, f = fixEmo(v); if (f !== v) m.target.nodeValue = f; } else for (const nd of m.addedNodes){ if (nd.nodeType === 1) fixEmoDom(nd); else if (nd.nodeType === 3){ const f = fixEmo(nd.nodeValue); if (f !== nd.nodeValue) nd.nodeValue = f; } } } }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e){}
+let GEMGLOW = null;
+function gemGlowCache(){ if (GEMGLOW) return GEMGLOW; GEMGLOW = ['91,200,255', '124,220,90', '255,107,213'].map(gc => { const c = document.createElement('canvas'); c.width = c.height = 56; const x = c.getContext('2d'), gg = x.createRadialGradient(28, 28, 2, 28, 28, 28); gg.addColorStop(0, `rgba(${gc},.55)`); gg.addColorStop(1, `rgba(${gc},0)`); x.fillStyle = gg; x.fillRect(0, 0, 56, 56); return c; }); return GEMGLOW; }
 function spr(e, s){
   e = fixEmo(e);
   const R = window.SPR_R || 1, k = e + s + '@' + R; if (SPR[k]) return SPR[k];
@@ -2955,7 +2960,7 @@ function render(t){
   }
   if (S.skin.trail){ for (const tr of S.trail){ ctx.globalAlpha = Math.max(0, 0.5 - tr.t); ctx.fillStyle = S.skin.trail === 'rainbow' ? `hsl(${(tr.h || 0)},90%,60%)` : S.skin.trail; ctx.beginPath(); ctx.arc(tr.x, tr.y, Math.max(0, 7 * (1 - tr.t)), 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; }
   for (const p of S.players) if (p.stinkR && !p.down){ ctx.fillStyle = S.team.evo.stink ? 'rgba(124,220,90,.16)' : 'rgba(124,220,90,.10)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.stinkR, 0, Math.PI * 2); ctx.fill(); }
-  if (!save.lowfx) for (const g of S.gems){ const gc = g.v >= 10 ? '255,107,213' : g.v >= 5 ? '124,220,90' : '91,200,255'; const gg = ctx.createRadialGradient(g.x, g.y, 1, g.x, g.y, 14); gg.addColorStop(0, `rgba(${gc},.55)`); gg.addColorStop(1, `rgba(${gc},0)`); ctx.fillStyle = gg; ctx.fillRect(g.x - 14, g.y - 14, 28, 28); }
+  if (!save.lowfx){ const GL = gemGlowCache(); for (const g of S.gems){ if (Math.abs(g.x - S.cam.x) > W / 2 + 30 || Math.abs(g.y - S.cam.y) > H / 2 + 30) continue; ctx.drawImage(g.v >= 10 ? GL[2] : g.v >= 5 ? GL[1] : GL[0], g.x - 14, g.y - 14, 28, 28); } }
   for (const g of S.gems){ ctx.fillStyle = g.v >= 10 ? '#ff6bd5' : g.v >= 5 ? '#7cdc5a' : '#5bc8ff'; const r = g.v >= 5 ? 7 : 5; ctx.beginPath(); ctx.moveTo(g.x, g.y - r); ctx.lineTo(g.x + r, g.y); ctx.lineTo(g.x, g.y + r); ctx.lineTo(g.x - r, g.y); ctx.fill(); }
   for (const c of S.coinsOnMap){ const sw = Math.abs(Math.cos(t / 220 + c.x * 0.05)); ctx.save(); ctx.translate(c.x, c.y - 3 + Math.sin(t / 300 + c.y) * 2); ctx.scale(0.35 + sw * 0.65, 1); drawCoin(0, 0, 7); ctx.restore(); }
   for (const ch of S.chests) drawSpr('🎁', ch.x, ch.y + Math.sin(t / 200) * 3, 34);
@@ -3051,11 +3056,15 @@ function crashReport(err, where){
   try { save.bugs.push({ at: Date.now(), text: `Авто-отчёт (${where}): ${err && err.message}\n${err && err.stack ? err.stack.slice(0, 800) : ''}` }); store(); } catch (_) {}
 }
 const FPSM = { n: 0, s: 0 }; let ygPrev = '';
+let lastDraw = 0;
 function loop(t){
   requestAnimationFrame(loop);
+  // ограничение кадров: телефоны со 120 Гц не перегреваются; в меню хватает 20 к/с
+  const fpsCap = state === 'run' ? (save.eco ? 30 : 60) : 20;
+  if (t - lastDraw < 1000 / fpsCap - 3) return; lastDraw = t;
   const raw = (t - last) / 1000, dt = Math.max(0, Math.min(0.05, raw)); last = t;
   if (state !== ygPrev){ ygPrev = state; if (state === 'run' && !document.hidden) YG.start(); else YG.stop(); }
-  if (state === 'run' && !save.lowfx && !save.fxAuto && raw > 0 && raw < 1){ FPSM.n++; FPSM.s += raw; if (FPSM.n >= 240){ if (FPSM.s / FPSM.n > 1 / 30){ save.fxAuto = true; setLowFx(true); if (S) banner('🪶 Игра подтормаживала — включил лёгкую графику (⚙️ Настройки)'); } FPSM.n = 0; FPSM.s = 0; } }
+  if (state === 'run' && !save.eco && !save.lowfx && !save.fxAuto && raw > 0 && raw < 1){ FPSM.n++; FPSM.s += raw; if (FPSM.n >= 240){ if (FPSM.s / FPSM.n > 1 / 30){ save.fxAuto = true; setLowFx(true); if (S) banner('🪶 Игра подтормаживала — включил лёгкую графику (⚙️ Настройки)'); } FPSM.n = 0; FPSM.s = 0; } }
   if (document.visibilityState !== 'hidden'){ save.stats.playMs += dt * 1000; if (state === 'run') save.stats.runMs += dt * 1000; }
   try {
     if (state === 'run'){
